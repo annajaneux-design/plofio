@@ -98,6 +98,9 @@ details>summary{cursor:pointer}
 .is-right .hd-option[aria-pressed=true]::before{content:"\2713" / ""}
 .is-wrong .hd-option[aria-pressed=true]::before{content:"\2717" / ""}
 .hd-feedback{display:flex;gap:10px;align-items:center;min-height:84px;box-sizing:border-box;background:#EAF2F9;border-radius:12px;padding:8px 12px 8px 8px;margin-top:14px}
+/* room for the longest feedback, so the page doesn't jump */
+@media (max-width:430px){.hd-feedback{min-height:100px}}
+@media (max-width:350px){.hd-feedback{min-height:121px}}
 .is-right .hd-feedback{background:#E2EFE7}
 .is-wrong .hd-feedback{background:#FCE6E1}
 .hd-pics{flex:none;display:grid;width:56px;height:68px}
