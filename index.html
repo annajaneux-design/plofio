@@ -121,15 +121,21 @@
         </div>
         <div class="home-hero-art">
           <img src="/assets/img/coaches-waving.webp" width="926" height="450" fetchpriority="high" class="hero-coaches" alt="Your three coaches waving: Snuf the rabbit, Plofje the sheep and Flip the frog">
-          <div class="hero-demo">
-            <div style="font-size:14px;line-height:20px;font-weight:700;color:#4B5D73">Try it</div>
-            <p style="font-family:'Nunito',sans-serif;font-size:22px;font-weight:700;margin-top:8px">Ik <span style="display:inline-block;min-width:64px;border-bottom:3px solid #F5BE4F;color:#173A63;text-align:center">leer</span> elke dag Nederlands.</p>
-            <div style="display:flex;gap:8px;margin-top:12px">
-              <span style="background:#B9D4EA;color:#173A63;padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;line-height:20px">leer</span>
-              <span style="background:#FBF7F1;padding:6px 14px;border-radius:999px;font-weight:500;font-size:14px">leren</span>
-              <span style="background:#FBF7F1;padding:6px 14px;border-radius:999px;font-weight:500;font-size:14px">leert</span>
+          <div class="hero-demo" role="group" aria-labelledby="hd-label">
+            <div class="hd-label" id="hd-label">Try it: tap the right word</div>
+            <p class="hd-sentence" lang="nl">Ik <span class="hd-gap"><span class="hd-sr" lang="en">blank</span>&nbsp;</span> elke dag Nederlands.</p>
+            <div class="hd-options" lang="nl">
+              <button type="button" class="hd-option" data-answer="leren" aria-pressed="false">leren</button>
+              <button type="button" class="hd-option" data-answer="leer" data-correct aria-pressed="false">leer</button>
+              <button type="button" class="hd-option" data-answer="leert" aria-pressed="false">leert</button>
             </div>
-            <div style="display:flex;gap:10px;align-items:center;background:#E2EFE7;border-radius:12px;padding:8px 12px 8px 8px;margin-top:12px"><img src="/assets/img/snuf-trophy.webp" width="572" height="720" alt="Snuf the rabbit cheering with a trophy" style="width:56px;flex:none"><p style="font-size:14px;color:#173A63;margin:0"><strong>Goed zo!</strong> With <em>ik</em>, use the stem: <em>leer</em>. The verb comes second.</p></div>
+            <div class="hd-feedback">
+              <span class="hd-pics" aria-hidden="true"><img src="/assets/img/plofje-thinking.webp" width="488" height="720" class="hd-pic-ask" alt=""><img src="/assets/img/plofje-oops.webp" width="556" height="691" loading="lazy" decoding="async" class="hd-pic-wrong" alt=""><img src="/assets/img/snuf-trophy.webp" width="572" height="720" loading="lazy" decoding="async" class="hd-pic-right" alt=""></span>
+              <p class="hd-text" role="status"><strong>Your turn!</strong> Which form of <em lang="nl">leren</em> (to learn) goes with <em lang="nl">ik</em> (I)?</p>
+            </div>
+            <template data-feedback="leren"><strong>Not quite.</strong> <em lang="nl">Leren</em> is the infinitive. With <em lang="nl">ik</em>, use its stem: drop <em lang="nl">-en</em>, keep the long <em lang="nl">ee</em>.</template>
+            <template data-feedback="leer"><strong lang="nl">Goed zo!</strong> With <em lang="nl">ik</em>, use the stem: <em lang="nl">leer</em>. The verb comes second.</template>
+            <template data-feedback="leert"><strong>Not quite.</strong> The <em lang="nl">-t</em> goes with <em lang="nl">hij</em> (he) or <em lang="nl">zij</em> (she). Try another one.</template>
           </div>
         </div>
       </div>
