@@ -15,6 +15,21 @@
       }
     });
   }
+  // Home hero exercise: a tapped word fills the gap and shows its feedback; every word stays tappable
+  var demo = document.querySelector('.hero-demo');
+  if (demo) {
+    var options = demo.querySelectorAll('.hd-option');
+    options.forEach(function (option) {
+      option.addEventListener('click', function () {
+        var right = option.hasAttribute('data-correct');
+        options.forEach(function (o) { o.setAttribute('aria-pressed', o === option ? 'true' : 'false'); });
+        demo.classList.toggle('is-right', right);
+        demo.classList.toggle('is-wrong', !right);
+        demo.querySelector('.hd-gap').textContent = option.dataset.answer;
+        demo.querySelector('.hd-text').innerHTML = demo.querySelector('[data-feedback="' + option.dataset.answer + '"]').innerHTML;
+      });
+    });
+  }
   // Trustpilot review button: loads only after a yes in the cookie banner, else the plain link stays
   var tp = document.querySelector('.trustpilot-widget');
   function loadTrustpilot() {
