@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Hoi Plofje marketing site.
+"""Build the Plofio marketing site.
 
 Turns the design-canvas pages in _src/pages/ into plain HTML pages, one folder per URL,
 and fills in the shared header, footer, closing sign-up box, feature cards and cookie banner.
@@ -16,8 +16,8 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, '_src')
-SITE = 'https://hoiplofje.nl'
-APP = 'https://app.hoiplofje.nl'
+SITE = 'https://plofio.nl'
+APP = 'https://app.plofio.nl'
 FEEDBACK = 'https://docs.google.com/forms/d/e/1FAIpQLSfWQ3hTNN9Y7bpJC9oukweNhsoHPmU4WO62jA1lCH8ZFBlzow/viewform'
 GA_ID = 'G-8SWTMY1WWH'
 TRUSTPILOT = 'https://www.trustpilot.com/review/hoiplofje.nl'
@@ -26,46 +26,57 @@ TODAY = datetime.date.today().isoformat()
 DATA = json.load(open(os.path.join(SRC, 'features.json'), encoding='utf-8'))
 FEATURES = DATA['features']
 GROUPS = DATA['groups']
-IMAGES = json.load(open(os.path.join(SRC, 'images.json'), encoding='utf-8'))  # canvas blob id -> file name
+
+
+def unique_ids(pairs):
+    ids = [k for k, _ in pairs]
+    twice = {k for k in ids if ids.count(k) > 1}
+    if twice:
+        raise SystemExit(f'images.json: id used twice {twice}')
+    return dict(pairs)
+
+
+# canvas blob id -> file name; an id used twice would silently swap a picture
+IMAGES = json.load(open(os.path.join(SRC, 'images.json'), encoding='utf-8'), object_pairs_hook=unique_ids)
 
 # page key (canvas file name) -> url, title, description, header item
 PAGES = {
-    'Home': ('/', 'Learn Dutch Free with an AI Coach | Hoi Plofje',
+    'Home': ('/', 'Learn Dutch Free with an AI Coach | Plofio',
              'Free Dutch lessons for expats, from first words to B1. Practise speaking, listening and grammar in 5 minutes a day. No card needed.', 'home'),
-    'About': ('/about/', 'About Hoi Plofje: a free Dutch coach for expats',
-              "Why Hoi Plofje exists: free Dutch lessons and practice for expats in the Netherlands who can't easily get to a classroom, from A0 to B1.", 'about'),
-    'Faq': ('/faq/', 'FAQ: cost, levels and the Inburgering exam | Hoi Plofje',
-            "Answers about Hoi Plofje: what it costs, which levels it covers, the Inburgering exam, voice recordings and what Plofje can and can't do.", 'faq'),
-    'Privacy': ('/privacy/', 'Privacy policy | Hoi Plofje',
-                'How Hoi Plofje collects, uses and protects your data, including voice recordings, cookies and your rights under the GDPR.', ''),
-    'FeaturesHub': ('/features/', 'Features: Dutch lessons, grammar and practice | Hoi Plofje',
+    'About': ('/about/', 'About Plofio: a free Dutch coach for expats',
+              "Why Plofio exists: free Dutch lessons and practice for expats in the Netherlands who can't easily get to a classroom, from A0 to B1.", 'about'),
+    'Faq': ('/faq/', 'FAQ: cost, levels and the Inburgering exam | Plofio',
+            "Answers about Plofio: what it costs, which levels it covers, the Inburgering exam, voice recordings and what Plofje can and can't do.", 'faq'),
+    'Privacy': ('/privacy/', 'Privacy policy | Plofio',
+                'How Plofio collects, uses and protects your data, including voice recordings, cookies and your rights under the GDPR.', ''),
+    'FeaturesHub': ('/features/', 'Features: Dutch lessons, grammar and practice | Plofio',
                     'Lessons, grammar and practice for all four skills, from A0 to B1, in one free app. Pick a feature to see how it works.', 'features'),
-    'Lessons': (None, 'Free Dutch lessons from A0 to B1 | Hoi Plofje', None, 'learn'),
-    'Grammar': (None, 'Dutch grammar explained simply, A0 to B1 | Hoi Plofje', None, 'features'),
-    'AskPlofje': (None, 'Free AI Dutch Tutor for Grammar Questions | Hoi Plofje',
+    'Lessons': (None, 'Free Dutch lessons from A0 to B1 | Plofio', None, 'learn'),
+    'Grammar': (None, 'Dutch grammar explained simply, A0 to B1 | Plofio', None, 'features'),
+    'AskPlofje': (None, 'Free AI Dutch Tutor for Grammar Questions | Plofio',
                   'Ask any Dutch grammar question and get a clear answer at your level, day or night. Free, no card needed.', 'features'),
-    'LevelTest': (None, 'Free Dutch Level Test, A0 to B1 (15 min) | Hoi Plofje',
+    'LevelTest': (None, 'Free Dutch Level Test, A0 to B1 (15 min) | Plofio',
                   'Find your Dutch level with 15 short questions across five skills. Free, in about 10 to 15 minutes.', 'features'),
-    'Reading': (None, 'Dutch reading practice at your level | Hoi Plofje', None, 'features'),
-    'Listening': (None, 'Free Dutch Listening Practice, A0 to B1 | Hoi Plofje',
+    'Reading': (None, 'Dutch reading practice at your level | Plofio', None, 'features'),
+    'Listening': (None, 'Free Dutch Listening Practice, A0 to B1 | Plofio',
                   'Listen to everyday Dutch dialogues at real speed, read along with the transcript and check what you understood. Free.', 'features'),
-    'Writing': (None, 'Dutch writing practice with feedback | Hoi Plofje', None, 'features'),
-    'FeaturePage': (None, 'Free Dutch Speaking Practice with AI | Hoi Plofje',
+    'Writing': (None, 'Dutch writing practice with feedback | Plofio', None, 'features'),
+    'FeaturePage': (None, 'Free Dutch Speaking Practice with AI | Plofio',
                     'Practise speaking Dutch out loud and get feedback in seconds. Free, for A0 to B1, with no classroom nerves.', 'features'),
-    'TalkWithPlofje': (None, 'Dutch conversation practice: talk with Plofje | Hoi Plofje',
+    'TalkWithPlofje': (None, 'Dutch conversation practice: talk with Plofje | Plofio',
                        'Practise speaking Dutch in real conversations with Plofje, your AI coach: live captions, gentle corrections, a transcript and a recap after every call. Free.', 'features'),
-    'Vocabulary': (None, 'Learn Dutch vocabulary that sticks | Hoi Plofje', None, 'features'),
-    'Inburgering': (None, 'Inburgering exam prep: free A2 practice exams | Hoi Plofje',
+    'Vocabulary': (None, 'Learn Dutch vocabulary that sticks | Plofio', None, 'features'),
+    'Inburgering': (None, 'Inburgering exam prep: free A2 practice exams | Plofio',
                     'Practise for your Inburgering exam for free: A2 speaking and writing practice exams in DUO\'s format, short lessons and feedback from Plofje on every answer.', 'inburgering'),
-    'InburgeringSpeakingA2': ('/inburgering-exam-prep/speaking-a2/', 'Inburgering Speaking Exam A2: Free Practice + Answers | Hoi Plofje',
+    'InburgeringSpeakingA2': ('/inburgering-exam-prep/speaking-a2/', 'Inburgering Speaking Exam A2: Free Practice + Answers | Plofio',
                               'Practise the A2 Inburgering speaking exam (Spreken): try 4 sample questions with model answers, then take three free practice exams with feedback.', 'inburgering'),
-    'InburgeringWritingA2': ('/inburgering-exam-prep/writing-a2/', 'Inburgering Writing Exam A2: Free Practice + Answers | Hoi Plofje',
+    'InburgeringWritingA2': ('/inburgering-exam-prep/writing-a2/', 'Inburgering Writing Exam A2: Free Practice + Answers | Plofio',
                              'Practise the A2 Inburgering writing exam (Schrijven): try 4 sample tasks with model answers, then take three free practice exams with feedback.', 'inburgering'),
-    'DailyPlan': (None, 'Daily Dutch practice plan, 5 to 30 minutes | Hoi Plofje', None, 'features'),
-    'Coach': (None, 'Your AI Dutch coach: Plofje, Snuf or Flip | Hoi Plofje',
+    'DailyPlan': (None, 'Daily Dutch practice plan, 5 to 30 minutes | Plofio', None, 'features'),
+    'Coach': (None, 'Your AI Dutch coach: Plofje, Snuf or Flip | Plofio',
               'Choose your AI Dutch coach: Plofje the sheep, Snuf the rabbit or Flip the frog. Your practice keeps them energized and unlocks new looks. Free.', 'features'),
-    'Friends': (None, 'Learn Dutch with friends and challenges | Hoi Plofje',
-                "Learn Dutch with friends on Hoi Plofje. Send a de or het challenge, reach a weekly goal together and answer the question of the week.", 'features'),
+    'Friends': (None, 'Learn Dutch with friends and challenges | Plofio',
+                "Learn Dutch with friends on Plofio. Send a de or het challenge, reach a weekly goal together and answer the question of the week.", 'features'),
 }
 FEATURE_BY_PAGE = {f['page']: f for f in FEATURES}
 URLS = {}
@@ -88,6 +99,27 @@ def img_size(name):
 
 # ---------- shared parts ----------
 
+# Shown above the header until the visitor closes it; the choice stays in their browser.
+# The script sits right after the banner so a closed one never flashes. Styles: .rename-* in site.css.
+RENAME_BANNER = '''<div class="rename-banner" id="rename-banner" role="region" aria-label="Our new name">
+  <div class="rename-inner">
+    <p><strong>Hoi Plofje is now <span class="rename-mark">Plofio</span></strong> <span class="rename-more">Same free lessons, new name and look.</span> <a href="/faq/#new-name">What's changed?</a></p>
+    <button type="button" class="rename-close" aria-label="Close this message"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+  </div>
+</div>
+<script>
+(function(){
+  var box = document.getElementById('rename-banner'), KEY = 'plofio_rename_closed';
+  try { if (localStorage.getItem(KEY)) { box.remove(); return; } } catch (e) {}
+  box.querySelector('button').addEventListener('click', function(){
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    box.remove();
+    var brand = document.querySelector('.brand');
+    if (brand) brand.focus({preventScroll: true});
+  });
+})();
+</script>'''
+
 def header(active, current_feature=''):
     def link(key, label, href):
         cur = ' aria-current="page"' if active == key and key != 'features' else ''
@@ -108,9 +140,10 @@ def header(active, current_feature=''):
     feat_cls = 'nav-link is-active' if active == 'features' else 'nav-link'
     feat_cur = ' aria-current="page"' if active == 'features' and not current_feature else ''
     return f'''<a class="skip" href="#main">Skip to content</a>
+{RENAME_BANNER}
 <header class="site-header">
   <nav class="site-nav" aria-label="Main">
-    <a class="brand" href="/"><img src="/assets/img/hoi-plofje-logo.webp" width="40" height="40" alt="">Hoi Plofje</a>
+    <a class="brand" href="/"><img src="/assets/img/plofio-logo.webp" width="40" height="40" alt="">Plofio</a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>Menu</button>
     <div class="menu" id="site-menu">
       {link('learn', 'Learn', FEATURE_BY_PAGE['Lessons']['url'])}
@@ -128,39 +161,39 @@ def header(active, current_feature=''):
 
 
 def feature_links(group):
-    return ''.join(f'<a href="{f["url"]}" style="color:#B9C0D4">{esc(f["footer"])}</a>' for f in FEATURES if f['group'] == group)
+    return ''.join(f'<a href="{f["url"]}" style="color:#4B5D73">{esc(f["footer"])}</a>' for f in FEATURES if f['group'] == group)
 
 
 def footer():
     cols = ''.join(
         f'<div><div style="font-weight:700;margin-bottom:12px">{esc(g["title"])}</div>'
         f'<div style="display:flex;flex-direction:column;gap:8px;font-size:15px">{feature_links(g["id"])}</div>'
-        + ('<a href="/features/" style="display:block;margin-top:8px;color:#FFD9A8;font-weight:700">All features →</a>' if g['id'] == GROUPS[-1]['id'] else '')
+        + ('<a href="/features/" style="display:block;margin-top:8px;color:#173A63;font-weight:700">All features →</a>' if g['id'] == GROUPS[-1]['id'] else '')
         + '</div>' for g in GROUPS)
-    return f'''<footer class="site-footer" style="background:#14213E;color:#FFFFFF;padding:56px 24px 32px;font-family:Roboto,system-ui,sans-serif;line-height:1.5">
+    return f'''<footer class="site-footer" style="background:#EAF2F9;color:#173A63;padding:56px 24px 32px;font-family:'DM Sans',system-ui,sans-serif;line-height:1.5">
   <div style="max-width:1200px;margin:0 auto">
     <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:32px;font-size:15px">
       <div>
-        <a href="/" style="display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px"><img src="/assets/img/plofje-logo.webp" width="40" height="40" alt="" loading="lazy" style="width:40px;height:40px;border-radius:50%">Hoi Plofje</a>
-        <p style="color:#B9C0D4;margin:10px 0 0">Free Dutch lessons and practice for expats, A0 to B1.</p>
+        <a href="/" style="display:flex;align-items:center;gap:10px;font-family:'Nunito',sans-serif;font-weight:700;font-size:20px"><img src="/assets/img/plofio-logo.webp" width="40" height="40" alt="" loading="lazy" style="width:40px;height:40px;border-radius:50%">Plofio</a>
+        <p style="color:#4B5D73;margin:10px 0 0">Free Dutch lessons and practice for expats, A0 to B1.</p>
       </div>
       {cols}
-      <div style="display:flex;flex-direction:column;gap:8px"><div style="font-weight:700;margin-bottom:4px">Hoi Plofje</div><a href="/about/" style="color:#B9C0D4">About</a><a href="/faq/" style="color:#B9C0D4">FAQ</a><a href="{FEEDBACK}" target="_blank" rel="noopener noreferrer" style="color:#B9C0D4">Feedback</a><a href="/privacy/" style="color:#B9C0D4">Privacy</a><button type="button" class="linklike" id="hp-cookie-settings">Cookie settings</button><a href="mailto:support@hoiplofje.nl" style="color:#B9C0D4">support@hoiplofje.nl</a></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><div style="font-weight:700;margin-bottom:4px">Plofio</div><a href="/about/" style="color:#4B5D73">About</a><a href="/faq/" style="color:#4B5D73">FAQ</a><a href="{FEEDBACK}" target="_blank" rel="noopener noreferrer" style="color:#4B5D73">Feedback</a><a href="/privacy/" style="color:#4B5D73">Privacy</a><button type="button" class="linklike" id="hp-cookie-settings">Cookie settings</button><a href="mailto:support@plofio.nl" style="color:#4B5D73">support@plofio.nl</a></div>
     </div>
-    <div style="border-top:1px solid #2E3E63;margin-top:40px;padding-top:20px;font-size:14px;color:#B9C0D4;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px"><span>© <span id="year">2026</span> Hoi Plofje</span><span>Made for expats in the Netherlands</span></div>
+    <div style="border-top:1px solid #C9DAE9;margin-top:40px;padding-top:20px;font-size:14px;color:#4B5D73;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px"><span>© <span id="year">2026</span> Plofio</span><span>Made for expats in the Netherlands</span></div>
   </div>
 </footer>'''
 
 
 def cta_band(heading):
-    return f'''<section style="padding:0 24px 80px;font-family:Roboto,system-ui,sans-serif;color:#14213E;line-height:1.5">
-  <div style="max-width:1200px;margin:0 auto;background:#14213E;color:#FFFFFF;border-radius:32px;padding:40px 48px;display:flex;flex-wrap:wrap;gap:32px;align-items:center">
-    <img src="/assets/img/plofje-celebration.webp" width="634" height="720" loading="lazy" decoding="async" alt="Plofje celebrating with a trophy" style="width:140px">
+    return f'''<section style="padding:0 24px 80px;font-family:'DM Sans',system-ui,sans-serif;color:#173A63;line-height:1.5">
+  <div style="max-width:1200px;margin:0 auto;background:#EAF2F9;color:#173A63;border-radius:32px;padding:40px 48px;display:flex;flex-wrap:wrap;gap:32px;align-items:center">
+    <span style="flex:none;width:264px;max-width:100%;height:152px;border-radius:32px;background:#E97966;display:flex;align-items:center;justify-content:center"><img src="/assets/img/coaches-waving.webp" width="926" height="450" loading="lazy" decoding="async" alt="Snuf the rabbit, Plofje the sheep and Flip the frog waving" style="width:232px"></span>
     <div style="flex:1 1 360px;min-width:0">
-      <h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:36px;font-weight:700;line-height:1.1">{esc(heading)}</h2>
-      <p style="margin:10px 0 0;color:#B9C0D4;font-size:17px">Free, no card needed. Plofje's ready when you are.</p>
+      <h2 style="margin:0;font-family:'Nunito',sans-serif;font-size:32px;line-height:38px;font-weight:800">{esc(heading)}</h2>
+      <p style="margin:10px 0 0;color:#4B5D73;font-size:17px">Free, no card needed. Plofje's ready when you are.</p>
     </div>
-    <a href="{APP}" style="background:#F57E00;color:#FFFFFF;padding:15px 26px;border-radius:999px;font-weight:700;font-size:16px">Start learning, it's free</a>
+    <a href="{APP}" style="background:#173A63;color:#FFFFFF;padding:15px 26px;border-radius:999px;font-weight:700;font-size:14px;line-height:20px">Start learning, it's free</a>
   </div>
 </section>'''
 
@@ -171,7 +204,7 @@ def trustpilot():
     return f'''<section style="padding:0 24px 88px">
   <div class="tp-card">
     <div class="tp-copy">
-      <h2>Already learning with Hoi Plofje?</h2>
+      <h2>Already learning with Plofio?</h2>
       <p>Tell others what you think, good or bad. Your honest review helps other expats choose.</p>
     </div>
     <div class="trustpilot-widget" data-locale="en-US" data-template-id="56278e9abfbbba0bdcd568bc" data-businessunit-id="6b2d2cf846fbc1aa00a15785" data-style-height="52px" data-style-width="100%"><a href="{TRUSTPILOT}" target="_blank" rel="noopener">Review us on Trustpilot</a></div>
@@ -198,45 +231,39 @@ def save_word_demo():
 </div>'''
 
 
+# icon chips: one tint per feature group
+CHIPS = {'learn': '#FCE6E1', 'practice': '#E3EEF8', 'goals': '#E2EFE7'}
+
+
 def card(f, style_variant):
-    if style_variant == 'grouped':
-        return (f'<a href="{f["url"]}" style="border:1px solid #E2E2E2;background:#FFFFFF;border-radius:20px;padding:22px;display:block">'
-                f'<span style="width:40px;height:40px;border-radius:12px;background:#FDE8D0;color:#9A4A00;display:flex;align-items:center;justify-content:center">{icon(f["icon"])}</span>'
-                f'<span style="display:block;font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:19px;line-height:1.15;margin-top:14px">{esc(f["name"])}</span>'
-                f'<span style="display:block;color:#5A6478;margin-top:6px;font-size:15px">{esc(f["short"])}</span></a>')
+    chip = CHIPS[f['group']]
     if style_variant == 'hub':
-        bg = '#FDE8D0' if f.get('image') else '#F5F5F5'
-        pic = (f'<img src="/assets/img/{f["image"]}" width="553" height="720" loading="lazy" decoding="async" alt="" style="width:80px;flex:none;align-self:center">' if f.get('image') else '')
+        bg = '#EAF2F9' if f.get('image') else '#FBF7F1'
+        pic = (f'<img src="/assets/img/{f["image"]}" width="543" height="720" loading="lazy" decoding="async" alt="" style="width:80px;flex:none;align-self:center">' if f.get('image') else '')
         return (f'<a href="{f["url"]}" style="background:{bg};border-radius:22px;padding:24px;display:flex;gap:18px;align-items:flex-start">{pic}'
                 f'<span style="display:block;min-width:0">'
-                f'<span style="width:40px;height:40px;border-radius:12px;background:#FFFFFF;color:#9A4A00;display:flex;align-items:center;justify-content:center">{icon(f["icon"])}</span>'
-                f'<span style="display:block;font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:21px;line-height:1.15;margin-top:14px">{esc(f["name"])}</span>'
-                f'<span style="display:block;color:#5A6478;margin-top:6px;font-size:15px">{esc(f["short"])}</span>'
-                f'<span style="display:block;color:#9A4A00;font-weight:700;margin-top:14px;font-size:15px">Explore →</span></span></a>')
-    return (f'<a href="{f["url"]}" style="border:1px solid #E2E2E2;background:#FFFFFF;border-radius:20px;padding:24px;display:block">'
-            f'<span style="width:40px;height:40px;border-radius:12px;background:#FDE8D0;color:#9A4A00;display:flex;align-items:center;justify-content:center">{icon(f["icon"])}</span>'
-            f'<span style="display:block;font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:20px;line-height:1.15;margin-top:14px">{esc(f["name"])}</span>'
-            f'<span style="display:block;color:#5A6478;margin-top:6px;font-size:15px">{esc(f["short"])}</span>'
-            f'<span style="display:block;color:#9A4A00;font-weight:700;margin-top:14px">Explore →</span></a>')
+                f'<span style="width:40px;height:40px;border-radius:12px;background:#FFFFFF;color:#173A63;display:flex;align-items:center;justify-content:center">{icon(f["icon"])}</span>'
+                f'<span style="display:block;font-family:\'Nunito\',sans-serif;font-weight:700;font-size:21px;line-height:1.15;margin-top:14px">{esc(f["name"])}</span>'
+                f'<span style="display:block;color:#4B5D73;margin-top:6px;font-size:15px">{esc(f["short"])}</span>'
+                f'<span style="display:block;color:#173A63;font-weight:700;margin-top:14px;font-size:15px">Explore →</span></span></a>')
+    return (f'<a href="{f["url"]}" style="border:1px solid #ECE3D8;background:#FFFFFF;border-radius:20px;padding:24px;display:block">'
+            f'<span style="width:40px;height:40px;border-radius:12px;background:{chip};color:#173A63;display:flex;align-items:center;justify-content:center">{icon(f["icon"])}</span>'
+            f'<span style="display:block;font-family:\'Nunito\',sans-serif;font-weight:700;font-size:20px;line-height:1.15;margin-top:14px">{esc(f["name"])}</span>'
+            f'<span style="display:block;color:#4B5D73;margin-top:6px;font-size:15px">{esc(f["short"])}</span>'
+            f'<span style="display:block;color:#173A63;font-weight:700;margin-top:14px">Explore →</span></a>')
 
 
 def feature_list(attrs):
     variant = attrs.get('variant', 'hub')
     ids = [i.strip() for i in attrs.get('ids', '').split(',') if i.strip()]
     current = attrs.get('current', '')
-    if variant in ('hub', 'grouped'):
+    if variant == 'hub':
         out = []
         for g in GROUPS:
             cards = ''.join(card(f, variant) for f in FEATURES if f['group'] == g['id'])
-            if variant == 'hub':
-                out.append(f'<div style="margin-bottom:48px"><h2 style="margin:0;font-size:14px;font-family:Roboto,sans-serif;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5A6478">{esc(g["title"])}</h2>'
-                           f'<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));gap:16px;margin-top:16px">{cards}</div></div>')
-            else:
-                out.append(f'<div><div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px"><h3 style="margin:0;font-family:\'Space Grotesk\',sans-serif;font-weight:700;font-size:26px;line-height:1.15">{esc(g["title"])}</h3>'
-                           f'<p style="margin:0;color:#5A6478;font-size:16px">{esc(g["intro"])}</p></div>'
-                           f'<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;margin-top:18px">{cards}</div></div>')
-        wrap = 'display:flex;flex-direction:column;gap:44px' if variant == 'grouped' else ''
-        return f'<div style="{wrap}">{"".join(out)}</div>'
+            out.append(f'<div style="margin-bottom:48px"><h2 style="margin:0;font-size:14px;font-family:\'DM Sans\',sans-serif;line-height:20px;font-weight:700;color:#4B5D73">{esc(g["title"])}</h2>'
+                       f'<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));gap:16px;margin-top:16px">{cards}</div></div>')
+        return f'<div style="">{"".join(out)}</div>'
     items = [next(f for f in FEATURES if f['id'] == i) for i in ids] if ids else [f for f in FEATURES if f['id'] != current]
     return ('<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));gap:16px">'
             + ''.join(card(f, 'cards') for f in items) + '</div>')
@@ -270,7 +297,7 @@ CONSENT_HEAD = '''<script>
 
 CONSENT_BANNER = '''<div id="hp-cb" role="dialog" aria-modal="false" aria-labelledby="hp-cb-title" aria-describedby="hp-cb-text" hidden>
   <div class="hp-cb-card">
-    <img src="/assets/img/plofje-peek.webp" width="486" height="720" alt="" class="hp-cb-pic">
+    <img src="/assets/img/plofje-peek.webp" width="344" height="539" alt="" class="hp-cb-pic">
     <div class="hp-cb-copy">
       <h2 id="hp-cb-title">Cookies? Only if you say yes.</h2>
       <p id="hp-cb-text">We'd like to use Google Analytics to see which pages help people most, and show Trustpilot's review button. Both can set cookies, so they only switch on if you accept. <a href="/privacy/#cookies">Privacy policy</a></p>
@@ -282,18 +309,18 @@ CONSENT_BANNER = '''<div id="hp-cb" role="dialog" aria-modal="false" aria-labell
   </div>
 </div>
 <style>
-#hp-cb{position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:16px;font-family:Roboto,system-ui,sans-serif;color:#14213E;line-height:1.5}
+#hp-cb{position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:16px;font-family:'DM Sans',system-ui,sans-serif;color:#173A63;line-height:1.5}
 #hp-cb[hidden]{display:none}
-#hp-cb .hp-cb-card{max-width:960px;margin:0 auto;background:#fff;border:1px solid #E2E2E2;border-radius:24px;box-shadow:0 20px 50px rgba(20,33,62,.18);padding:20px 24px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
-#hp-cb .hp-cb-pic{width:56px;height:auto;flex:none}
+#hp-cb .hp-cb-card{max-width:960px;margin:0 auto;background:#fff;border:1px solid #ECE3D8;border-radius:24px;box-shadow:0 20px 50px rgba(23,58,99,.18);padding:20px 24px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center}
+#hp-cb .hp-cb-pic{width:64px;height:auto;flex:none}
 #hp-cb .hp-cb-copy{flex:1 1 340px;min-width:0}
-#hp-cb h2{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:20px !important;line-height:1.2;color:#14213E}
-#hp-cb p{margin:6px 0 0;font-size:15px;color:#3A4560}
-#hp-cb p a{color:#9A4A00;font-weight:700;text-decoration:underline}
+#hp-cb h2{margin:0;font-family:'Nunito',sans-serif;font-weight:800;font-size:20px !important;line-height:1.2;color:#173A63}
+#hp-cb p{margin:6px 0 0;font-size:15px;color:#2F4A6B}
+#hp-cb p a{color:#173A63;font-weight:700;text-decoration:underline}
 #hp-cb .hp-cb-actions{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 260px;justify-content:flex-end}
-#hp-cb button{flex:1 1 110px;min-height:48px;padding:12px 20px;border-radius:999px;border:2px solid #14213E;font:700 16px Roboto,system-ui,sans-serif;cursor:pointer}
-#hp-cb #hp-cb-reject{background:#fff;color:#14213E}
-#hp-cb #hp-cb-accept{background:#14213E;color:#fff}
+#hp-cb button{flex:1 1 110px;min-height:48px;padding:12px 20px;border-radius:999px;border:2px solid #173A63;font:700 14px/20px 'DM Sans',system-ui,sans-serif;cursor:pointer}
+#hp-cb #hp-cb-reject{background:#fff;color:#173A63}
+#hp-cb #hp-cb-accept{background:#173A63;border-color:#173A63;color:#FFFFFF}
 @media (max-width:600px){#hp-cb .hp-cb-pic{display:none}}
 </style>
 <script>
@@ -324,7 +351,7 @@ CONSENT_BANNER = '''<div id="hp-cb" role="dialog" aria-modal="false" aria-labell
 })();
 </script>'''
 
-# Old one-page links (hoiplofje.nl/#privacy etc.) go to the new pages.
+# Old one-page links (plofio.nl/#privacy etc.) go to the new pages.
 OLD_HASH_REDIRECT = '''<script>
 (function(){
   var map = {about:'/about/', privacy:'/privacy/', faq:'/faq/', features:'/features/', practice:'/features/',
@@ -336,10 +363,10 @@ OLD_HASH_REDIRECT = '''<script>
 </script>''' % FEATURE_BY_PAGE['Lessons']['url']
 
 HOME_LD = [
-    {"@context": "https://schema.org", "@type": "WebSite", "name": "Hoi Plofje", "url": SITE + "/", "inLanguage": "en"},
-    {"@context": "https://schema.org", "@type": "Organization", "name": "Hoi Plofje", "url": SITE + "/", "logo": SITE + "/logo.png",
-     "email": "support@hoiplofje.nl", "founder": {"@type": "Person", "name": "Anna"}},
-    {"@context": "https://schema.org", "@type": "WebApplication", "name": "Hoi Plofje", "url": APP + "/",
+    {"@context": "https://schema.org", "@type": "WebSite", "name": "Plofio", "url": SITE + "/", "inLanguage": "en"},
+    {"@context": "https://schema.org", "@type": "Organization", "name": "Plofio", "url": SITE + "/", "logo": SITE + "/logo.png",
+     "email": "support@plofio.nl", "founder": {"@type": "Person", "name": "Anna"}},
+    {"@context": "https://schema.org", "@type": "WebApplication", "name": "Plofio", "url": APP + "/",
      "applicationCategory": "EducationalApplication", "operatingSystem": "Any (web browser)", "inLanguage": "en",
      "description": "Free Dutch lessons for expats in the Netherlands, A0 to B1. Practise grammar, reading, listening, writing and speaking with Plofje, your AI coach.",
      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
@@ -363,7 +390,7 @@ def convert(key):
         css = '\n'.join(re.findall(r'<style>(.*?)</style>', helmet.group(1), re.S))
         # keep only page-specific rules; globals live in site.css
         rules = [r.strip() + '}' for r in css.split('}') if r.strip()]
-        keep = [r for r in rules if not re.match(r'^(body|a|a:hover|h1,h2,h3|p)\s*\{', r)]
+        keep = [r for r in rules if not re.match(r'^(body|a|a:hover|h1,h2,h3|h1|h2,h3|p)\s*\{', r)]
         page_css = '\n'.join(keep)
         body = body.replace(helmet.group(0), '')
 
@@ -396,8 +423,8 @@ def convert(key):
             return 'href="#cookie-settings"'
         return f'href="{URLS[target]}{frag}"'
     body = re.sub(r'href="(\w+)\.dc\.html(#[\w-]+)?"', href, body)
-    body = body.replace('href="#" style="border:2px solid #14213E;padding:13px 24px;border-radius:999px;font-weight:700;font-size:16px">Send feedback</a>',
-                        f'href="{FEEDBACK}" target="_blank" rel="noopener noreferrer" style="border:2px solid #14213E;padding:13px 24px;border-radius:999px;font-weight:700;font-size:16px">Send feedback</a>')
+    body = body.replace('href="#" style="border:2px solid #173A63;padding:13px 24px;border-radius:999px;font-weight:700;font-size:14px;line-height:20px">Send feedback</a>',
+                        f'href="{FEEDBACK}" target="_blank" rel="noopener noreferrer" style="border:2px solid #173A63;padding:13px 24px;border-radius:999px;font-weight:700;font-size:14px;line-height:20px">Send feedback</a>')
     body = re.sub(r'<p[^>]*>\[Replace with[^<]*\]</p>\s*', '', body)
 
     # images -> files, with sizes; first image eager, the rest lazy
@@ -418,12 +445,6 @@ def convert(key):
     body = re.sub(r'srcset="/_blob/([a-f0-9]+)"', phone_source, body)
     # an image sized only by its height keeps its shape
     body = re.sub(r'(<img [^>]*style="(?![^"]*\bwidth:)[^"]*\bheight:[^"]*)"', r'\1;width:auto"', body)
-
-    if key == 'Home':
-        body = body.replace('<div style="flex:1 1 400px;min-width:0;position:relative;display:flex;justify-content:center;padding-bottom:20px">',
-                            '<div class="home-hero-art" style="flex:1 1 400px;min-width:0;position:relative;display:flex;justify-content:center;padding-bottom:20px">', 1)
-        body = re.sub(r'(<img [^>]*alt="Plofje waving hello" )style="', r'\1class="hero-plofje" style="', body, count=1)
-        body = body.replace('<div style="position:absolute;right:0;bottom:0;width:290px;', '<div class="hero-demo" style="position:absolute;right:0;bottom:0;width:290px;', 1)
 
     body = body.replace('<main>', '<main id="main">', 1).replace('<main style=', '<main id="main" style=', 1)
     if 'id="main"' not in body:
@@ -463,10 +484,10 @@ def convert(key):
 <meta name="description" content="{esc(desc)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="{canonical}">
-<meta name="theme-color" content="#14213E">
-<meta name="author" content="Anna, founder of Hoi Plofje">
+<meta name="theme-color" content="#FFFFFF">
+<meta name="author" content="Anna, founder of Plofio">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Hoi Plofje">
+<meta property="og:site_name" content="Plofio">
 <meta property="og:locale" content="en_US">
 <meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{esc(title)}">
@@ -484,7 +505,7 @@ def convert(key):
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 {CONSENT_HEAD}
 {OLD_HASH_REDIRECT if key == 'Home' else ''}
@@ -501,15 +522,15 @@ def convert(key):
 
 
 def not_found():
-    body = f'''<div style="background:#FFFFFF;color:#14213E;line-height:1.5">
+    body = f'''<div style="background:#FFFFFF;color:#173A63;line-height:1.5">
 {header('')}
 <main id="main" style="max-width:760px;margin:0 auto;padding:80px 24px;text-align:center">
-  <img src="/assets/img/plofje-oops.webp" width="547" height="720" alt="Plofje scratching the head, a little embarrassed" style="width:180px">
-  <h1 style="font-size:44px;font-weight:700;margin-top:24px">Oeps! This page doesn't exist.</h1>
-  <p style="font-size:18px;color:#5A6478;margin-top:14px">The link may be old, or the page moved. Try one of these instead.</p>
+  <img src="/assets/img/plofje-oops.webp" width="556" height="691" alt="Plofje scratching the head, a little embarrassed" style="width:180px">
+  <h1 style="font-size:clamp(2.2rem,4.4vw,3rem);font-weight:900;margin-top:24px">Oeps! This page doesn't exist.</h1>
+  <p style="font-size:18px;color:#4B5D73;margin-top:14px">The link may be old, or the page moved. Try one of these instead.</p>
   <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px">
-    <a href="/" style="background:#F57E00;color:#FFFFFF;padding:15px 26px;border-radius:999px;font-weight:700">Go to the homepage</a>
-    <a href="/features/" style="border:2px solid #14213E;padding:13px 24px;border-radius:999px;font-weight:700">See all features</a>
+    <a href="/" style="background:#173A63;color:#FFFFFF;padding:15px 26px;border-radius:999px;font-weight:700;font-size:14px;line-height:20px">Go to the homepage</a>
+    <a href="/features/" style="border:2px solid #173A63;padding:13px 24px;border-radius:999px;font-weight:700;font-size:14px;line-height:20px">See all features</a>
   </div>
 </main>
 {footer()}
@@ -519,11 +540,11 @@ def not_found():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Page not found | Hoi Plofje</title>
+<title>Page not found | Plofio</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 {CONSENT_HEAD}
 </head>

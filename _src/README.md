@@ -3,7 +3,7 @@
 The site is plain HTML: one folder per page (`/about/index.html`, `/features/dutch-lessons/index.html`, ...).
 Those files are generated. Don't edit them by hand; edit the sources here and rebuild.
 
-- `pages/` — the page designs, copied from the Hoi Plofje design canvas
+- `pages/` — the page designs, copied from the Plofio design canvas
 - `features.json` — the one list of features (name, one-liner, icon, URL). It fills the menu,
   the footer, the features page, the home grid and every "Keep going" block.
 - `images.json` — maps canvas image ids to the files in `/assets/img/`
