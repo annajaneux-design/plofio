@@ -237,3 +237,91 @@ details>summary{cursor:pointer}
   .hf.is-flip .hf-friend:not(.is-wide){right:auto;left:-14px}
   .hf-toast{right:28px;bottom:-26px}
 }
+
+/* Talk with Plofje: the example call (talk-demo.js), drawn like the call screen in the app */
+.tk{display:flex;flex-wrap:wrap;gap:24px;align-items:center;justify-content:center;color:#173A63}
+.tk [hidden]{display:none}
+.tk button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.tk-phone{position:relative;flex:none;box-sizing:border-box;width:320px;max-width:100%;height:650px;background:#9A6A4F;padding:8px;border-radius:40px;box-shadow:0 24px 50px rgba(23,58,99,.28)}
+.tk-call,.tk-sheet,.tk-end{box-sizing:border-box;border-radius:32px}
+.tk-call{height:100%;background:#173A63;color:#FFFFFF;padding:14px 14px 18px;display:flex;flex-direction:column;align-items:center}
+.tk-call button{border:0;padding:0}
+.tk-call button:focus-visible{outline-color:#F5BE4F;border-radius:999px}
+.tk-top{width:100%;display:flex;align-items:center;justify-content:space-between}
+.tk-round{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.1);color:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.tk-round.is-small{width:44px;height:44px}
+.tk-round.is-red{background:#DC2626}
+.tk-ring{position:relative;width:48px;height:48px}
+.tk-ring svg{display:block;transform:rotate(-90deg)}
+.tk-time{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.tk-level{min-width:44px;height:30px;box-sizing:border-box;padding:0 12px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:rgba(245,190,79,.18);color:#F5BE4F;font-size:13px;font-weight:700}
+.tk-orb{position:relative;flex:none;width:184px;height:184px;display:flex;align-items:center;justify-content:center}
+.tk-orb i{position:absolute;width:150px;height:150px;box-sizing:border-box;border:2px solid rgba(185,212,234,.55);border-radius:50%;opacity:0}
+.tk.is-listening:not(.is-paused) .tk-orb i{animation:tk-ring 2.6s ease-out infinite}
+.tk.is-listening:not(.is-paused) .tk-orb i:nth-child(2){animation-delay:.85s}
+.tk.is-listening:not(.is-paused) .tk-orb i:nth-child(3){animation-delay:1.7s}
+@keyframes tk-ring{0%{transform:scale(.92);opacity:.55}70%,100%{transform:scale(1.42);opacity:0}}
+.tk-face{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;background:#B9D4EA;box-shadow:0 0 0 6px rgba(185,212,234,.16);transition:box-shadow .18s ease,opacity .2s ease,filter .2s ease}
+.tk-face svg{display:block;width:100%;height:100%}
+.is-talking .tk-face{box-shadow:0 0 0 10px rgba(185,212,234,.28)}
+.tk-orb-off{display:none;position:absolute;right:14px;bottom:14px;width:40px;height:40px;border-radius:50%;background:#DC2626;box-shadow:0 0 0 4px #173A63;align-items:center;justify-content:center}
+.is-mic-off .tk-orb-off{display:flex}
+.is-mic-off .tk-face{opacity:.55;filter:saturate(.3)}
+.tk-status{font-size:14px;line-height:20px;color:rgba(255,255,255,.8)}
+.tk-call .tk-subs{margin-top:8px;min-height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.9);font-size:13px;font-weight:700}
+.no-subs .tk-subs{background:transparent}
+.tk-captions{flex:1;min-height:0;width:100%;margin-top:12px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.tk-captions::-webkit-scrollbar{display:none}
+.tk-bubble{box-sizing:border-box;flex:none;max-width:86%;padding:8px 14px;border-radius:16px;font-size:15px;line-height:22px}
+.tk-bubble span{transition:opacity .15s}
+.tk-bubble.is-plofje{align-self:flex-start;background:rgba(255,255,255,.12);border-bottom-left-radius:6px}
+.tk-bubble.is-learner{align-self:flex-end;background:#B9D4EA;color:#173A63;border-bottom-right-radius:6px}
+.tk-nosubs{display:none;flex:1;margin-top:16px;font-size:13px;color:rgba(255,255,255,.7)}
+.no-subs .tk-captions{display:none}
+.no-subs .tk-nosubs{display:block}
+.tk-tools{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.tk-mic{width:70px;height:70px;border-radius:50%;background:#FFFFFF;color:#173A63;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.tk-mic span{display:flex}
+.tk-mic .tk-mic-off,.is-mic-off .tk-mic-on{display:none}
+.is-mic-off .tk-mic .tk-mic-off{display:flex}
+.is-mic-off .tk-mic{background:#B9D4EA;box-shadow:0 0 0 4px #DC2626,0 10px 24px rgba(0,0,0,.35)}
+.tk-sheet{position:absolute;inset:8px;overflow:hidden;display:flex;align-items:flex-end;background:rgba(10,17,33,.6)}
+.tk-sheet-in{box-sizing:border-box;width:100%;max-height:75%;overflow-y:auto;background:#FFFFFF;border-radius:24px 24px 0 0;padding:12px 18px 22px}
+.tk-sheet-top{display:flex;align-items:center;justify-content:space-between;font-family:'Nunito',sans-serif;font-size:18px}
+.tk-sheet-top button{width:44px;height:44px;margin-right:-10px;border:0;background:none;color:#4B5D73;display:flex;align-items:center;justify-content:center}
+.tk-lines p{font-size:14px;line-height:21px;margin-top:8px}
+.tk-end{position:absolute;inset:8px;background:#FBF7F1;padding:22px 18px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow-y:auto}
+.tk-end img{height:150px;width:auto}
+.tk-end-title{font-family:'Nunito',sans-serif;font-weight:800;font-size:26px;line-height:32px;margin-top:10px}
+.tk-end-sub{font-size:14px;color:#4B5D73;margin-top:2px}
+.tk-end-head{align-self:flex-start;font-family:'Nunito',sans-serif;font-weight:800;font-size:18px;margin:20px 0 8px}
+.tk-fix{box-sizing:border-box;width:100%;background:#FFFFFF;border:1px solid #ECE3D8;border-radius:16px;padding:14px;text-align:left}
+.tk-fix s{display:block;font-size:14px;line-height:20px;color:#4B5D73}
+.tk-fix span{display:block;margin-top:4px;font-size:16px;line-height:23px;font-weight:700}
+.tk-fix mark{background:#FCE6E1;color:inherit;border-radius:4px;padding:0 3px}
+.tk-end a,.tk-end button{box-sizing:border-box;width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:16px;font-size:15px;font-weight:700}
+.tk-end a{margin-top:auto;background:#173A63;color:#FFFFFF}
+.tk-end button{flex:none;margin-top:10px;background:#FFFFFF;color:#173A63;border:1px solid #ECE3D8}
+.tk-side{position:relative;flex:1 1 200px;max-width:320px;min-width:0}
+.tk-bar{display:flex;gap:10px}
+.tk-bar button{min-height:52px;border:2px solid #173A63;border-radius:999px;font-weight:700;font-size:15px;line-height:20px;color:#173A63;background:#FFFFFF}
+.tk-sound{flex:1;padding:6px 14px}
+.tk-bar .tk-sound{background:#F5BE4F;border-color:#F5BE4F}
+.is-sound .tk-bar .tk-sound{background:#FFFFFF;border-color:#173A63}
+.tk-play{flex:none;width:52px;padding:0}
+.tk-bar span{display:flex;align-items:center;justify-content:center;gap:8px}
+.tk-bar svg{flex:none}
+.tk .tk-if-on,.is-sound .tk-if-off,.tk .tk-if-paused,.is-paused .tk-if-playing{display:none}
+.is-sound .tk-if-on,.is-paused .tk-if-paused{display:flex!important}
+.tk-en{box-sizing:border-box;min-height:118px;margin-top:14px;background:#FFFFFF;border:1px solid #C9DAE9;border-radius:20px;padding:14px 18px}
+.tk-en strong{font-size:14px;line-height:20px;color:#4B5D73}
+.tk-en p{margin-top:4px;font-size:16px;line-height:23px}
+/* On a phone the sound button goes above the call, where it is seen first */
+@media (max-width:640px){
+  .tk{flex-direction:column;gap:16px}
+  .tk-side{display:contents}
+  .tk-bar,.tk-en{box-sizing:border-box;width:320px;max-width:100%}
+  .tk-bar{order:-1}
+  .tk-en{margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){.tk .tk-orb i{animation:none!important}}

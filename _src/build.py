@@ -231,6 +231,94 @@ def save_word_demo():
 </div>'''
 
 
+# The example call in Talk with Plofje: who says what, when each word is said and how loud
+# Plofje is, 20 times a second (for the mouth). It belongs to assets/audio/talk-with-plofje-demo.mp3:
+# a new recording needs new times.
+TALK_DEMO = json.load(open(os.path.join(SRC, 'talk-demo.json'), encoding='utf-8'))
+
+
+def talk_demo():
+    # A copy of the app's call screen (VoiceAssistantCall and TalkingCoach) that plays by itself,
+    # without sound until the visitor unmutes it. Styles: .tk-* in site.css, script: talk-demo.js.
+    # Without the script it is a still picture of the finished call.
+    def svg(paths, size=22):
+        return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+                f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{paths}</svg>')
+    mic = '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'
+    mic_off = ('<path d="m2 2 20 20"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/>'
+               '<path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><path d="M12 19v3"/>')
+    hang_up = ('<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 '
+               '19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 '
+               '12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/><path d="M22 2 2 22"/>')
+    cross = '<path d="M18 6 6 18M6 6l12 12"/>'
+    script = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7M17 12H7"/>'
+    speaker = '<path d="M11 5 6 9H2v6h4l5 4z"/>'
+    sound_off, sound_on = speaker + '<path d="m22 9-6 6M16 9l6 6"/>', speaker + '<path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'
+    pause, play = '<path d="M8 5v14M16 5v14"/>', '<path d="m7 4 13 8-13 8z"/>'
+
+    bubbles = lines = ''
+    for t in TALK_DEMO:
+        words = ' '.join(f'<span>{esc(w)}</span>' for w in t['text'].split())
+        more = (f' data-level="{t["level"]}"' if 'level' in t else '') + (f' data-happy="{t["happy"]}"' if 'happy' in t else '')
+        bubbles += (f'<p class="tk-bubble is-{t["role"]}" data-start="{t["start"]}" data-end="{t["end"]}" data-at="{" ".join(map(str, t["at"]))}" '
+                    f'data-en="{esc(t["en"])}"{more}>{words}</p>')
+        lines += f'<p><b>{"Plofje" if t["role"] == "plofje" else "You"}:</b> <span lang="nl">{esc(t["text"])}</span></p>'
+
+    return f'''<div class="tk" data-audio="/assets/audio/talk-with-plofje-demo.mp3">
+  <div class="tk-phone" role="group" aria-label="Example of a call with Plofje">
+    <div class="tk-call">
+      <div class="tk-top">
+        <button type="button" class="tk-round is-small" data-tk="hangup" aria-label="Close the example call">{svg(cross, 20)}</button>
+        <div class="tk-ring"><svg viewBox="0 0 48 48" fill="none" stroke-width="4" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="rgba(255,255,255,.14)"/><circle class="tk-ring-fill" cx="24" cy="24" r="21" stroke="#F5BE4F" pathLength="100" stroke-dasharray="100" stroke-dashoffset="90"/></svg><span class="tk-time">4:30</span></div>
+        <span class="tk-level">A1</span>
+      </div>
+      <div class="tk-orb" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <span class="tk-face"><svg viewBox="66 -8 380 380">
+          <defs><clipPath id="tk-mouth"><path class="tk-clip"/></clipPath><clipPath id="tk-eye-0"><ellipse cx="197.5" cy="171" rx="17" ry="21"/></clipPath><clipPath id="tk-eye-1"><ellipse cx="313" cy="162" rx="17" ry="21"/></clipPath></defs>
+          <g class="tk-body"><image href="/assets/img/plofje-talk.webp" width="512" height="512"/>
+            <g stroke-linecap="round" stroke-linejoin="round" stroke="#6B3A2A" stroke-width="4.6"><path class="tk-jaw" fill="#6E2C2C" opacity="0"/><ellipse class="tk-tongue" clip-path="url(#tk-mouth)" cx="258.75" cy="238" rx="14.5" ry="11.3" fill="#FB6F70" stroke="none" opacity="0"/><path class="tk-lip" d="M232.5 210 Q243 220 258 210.5 Q273 218.5 284 206.5" fill="none"/></g>
+            <g class="tk-brows" opacity="0" fill="none" stroke="#8A5A45" stroke-width="4.5" stroke-linecap="round"><path/><path/></g>
+            <g class="tk-lids" clip-path="url(#tk-eye-0)"><path fill="#F4D8C0"/><path fill="#F4D8C0"/><path fill="none" stroke="#4A2A20" stroke-width="5" stroke-linecap="round" opacity="0"/></g>
+            <g class="tk-lids" clip-path="url(#tk-eye-1)"><path fill="#F4D8C0"/><path fill="#F4D8C0"/><path fill="none" stroke="#4A2A20" stroke-width="5" stroke-linecap="round" opacity="0"/></g>
+          </g></svg></span>
+        <span class="tk-orb-off">{svg(mic_off, 20)}</span>
+      </div>
+      <p class="tk-status" lang="nl">Plofje luistert…</p>
+      <button type="button" class="tk-subs" data-tk="subtitles">Hide subtitles</button>
+      <div class="tk-captions" lang="nl">{bubbles}</div>
+      <p class="tk-nosubs">Subtitles are off. Just listen and talk.</p>
+      <div class="tk-tools">
+        <button type="button" class="tk-round is-red" data-tk="hangup" aria-label="End the example call">{svg(hang_up, 24)}</button>
+        <button type="button" class="tk-mic" data-tk="mic" aria-label="Mute the microphone in the example" aria-pressed="false"><span class="tk-mic-on">{svg(mic, 30)}</span><span class="tk-mic-off">{svg(mic_off, 30)}</span></button>
+        <button type="button" class="tk-round" data-tk="transcript" aria-label="Open the transcript">{svg(script, 24)}</button>
+      </div>
+    </div>
+    <div class="tk-sheet" hidden><div class="tk-sheet-in">
+      <div class="tk-sheet-top"><strong>Transcript</strong><button type="button" data-tk="close" aria-label="Close the transcript">{svg(cross, 20)}</button></div>
+      <div class="tk-lines">{lines}</div>
+    </div></div>
+    <div class="tk-end" hidden>
+      <img src="/assets/img/plofje-celebration.webp" width="{img_size('plofje-celebration.webp')[0]}" height="{img_size('plofje-celebration.webp')[1]}" loading="lazy" decoding="async" alt="">
+      <strong class="tk-end-title" lang="nl">Goed gedaan!</strong>
+      <p class="tk-end-sub"><span lang="nl">Vrij praten</span> · Level A1</p>
+      <p class="tk-end-head" lang="nl">Zo zeg je het beter</p>
+      <div class="tk-fix" lang="nl"><s>Ik heb gisteren naar de markt gegaan.</s><span>Ik <mark>ben</mark> gisteren naar de markt gegaan.</span></div>
+      <a href="{APP}">Try it yourself, it's free</a>
+      <button type="button" data-tk="replay">Play the example again</button>
+    </div>
+  </div>
+  <div class="tk-side">
+    <div class="tk-bar" hidden>
+      <button type="button" class="tk-sound" data-tk="sound"><span class="tk-if-off">{svg(sound_off)}Unmute the call</span><span class="tk-if-on">{svg(sound_on)}Mute</span></button>
+      <button type="button" class="tk-play" data-tk="play" aria-label="Pause the example"><span class="tk-if-playing">{svg(pause)}</span><span class="tk-if-paused">{svg(play)}</span></button>
+    </div>
+    <div class="tk-en"><strong>In English</strong><p>{esc(TALK_DEMO[-1]['en'])}</p></div>
+  </div>
+</div>
+<script src="/assets/js/talk-demo.js" defer></script>'''
+
+
 # icon chips: one tint per feature group
 CHIPS = {'learn': '#FCE6E1', 'practice': '#E3EEF8', 'goals': '#E2EFE7'}
 
@@ -411,6 +499,8 @@ def convert(key):
             return trustpilot()
         if name == 'SaveWordDemo':
             return save_word_demo()
+        if name == 'TalkDemo':
+            return talk_demo()
         if name == 'FeatureList':
             return feature_list(a)
         raise SystemExit(f'{key}: unknown component {name}')
