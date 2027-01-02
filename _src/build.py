@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, '_src')
 SITE = 'https://plofio.nl'
 APP = 'https://app.plofio.nl'
+SIGN_UP = APP + '/register'  # every button that opens the app; signed-in people go straight on
 FEEDBACK = 'https://docs.google.com/forms/d/e/1FAIpQLSfWQ3hTNN9Y7bpJC9oukweNhsoHPmU4WO62jA1lCH8ZFBlzow/viewform'
 GA_ID = 'G-8SWTMY1WWH'
 TRUSTPILOT = 'https://www.trustpilot.com/review/hoiplofje.nl'
@@ -154,7 +155,7 @@ def header(active, current_feature=''):
       {link('inburgering', 'Inburgering', '/inburgering-exam-prep/')}
       {link('faq', 'FAQ', '/faq/')}
       {link('about', 'About', '/about/')}
-      <a class="btn-cta" href="{APP}">Start learning, it's free</a>
+      <a class="btn-cta" href="{SIGN_UP}">Start learning, it's free</a>
     </div>
   </nav>
 </header>'''
@@ -193,7 +194,7 @@ def cta_band(heading):
       <h2 style="margin:0;font-family:'Nunito',sans-serif;font-size:32px;line-height:38px;font-weight:800">{esc(heading)}</h2>
       <p style="margin:10px 0 0;color:#4B5D73;font-size:17px">Free, no card needed. Plofje's ready when you are.</p>
     </div>
-    <a href="{APP}" style="background:#173A63;color:#FFFFFF;padding:15px 26px;border-radius:999px;font-weight:700;font-size:14px;line-height:20px">Start learning, it's free</a>
+    <a href="{SIGN_UP}" style="background:#173A63;color:#FFFFFF;padding:15px 26px;border-radius:999px;font-weight:700;font-size:14px;line-height:20px">Start learning, it's free</a>
   </div>
 </section>'''
 
@@ -304,7 +305,7 @@ def talk_demo():
       <p class="tk-end-sub"><span lang="nl">Vrij praten</span> · Level A1</p>
       <p class="tk-end-head" lang="nl">Zo zeg je het beter</p>
       <div class="tk-fix" lang="nl"><s>Ik heb gisteren naar de markt gegaan.</s><span>Ik <mark>ben</mark> gisteren naar de markt gegaan.</span></div>
-      <a href="{APP}">Try it yourself, it's free</a>
+      <a href="{SIGN_UP}">Try it yourself, it's free</a>
       <button type="button" data-tk="replay">Play the example again</button>
     </div>
   </div>
